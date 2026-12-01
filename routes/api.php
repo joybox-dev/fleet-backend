@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\ExpenseCategoryController;
 use App\Http\Controllers\Api\ExpenseLedgerController;
 use App\Http\Controllers\Api\GlobalSearchController;
 use App\Http\Controllers\Api\ImportController;
+use App\Http\Controllers\Api\KeetaPerformanceController;
 use App\Http\Controllers\Api\KeetaSettlementController;
 use App\Http\Controllers\Api\KetaImportController;
 use App\Http\Controllers\Api\LeaveController;
@@ -185,6 +186,15 @@ Route::middleware(['auth:sanctum', 'company'])->group(function () {
         Route::get('operations/dashboard', [OperationsController::class, 'dashboard'])->middleware('permission:operations.view');
 
         // Vehicle Handovers
+        // Keeta's daily report per courier: read like the operations board; uploading it is the
+        // daily-log clerk's job. It never writes the daily log, pay or revenue.
+        Route::middleware('permission:operations.view')->group(function () {
+            Route::get('keeta-performance', [KeetaPerformanceController::class, 'index']);
+            Route::get('keeta-performance/couriers/{courierId}', [KeetaPerformanceController::class, 'courier']);
+            Route::get('employees/{employee}/keeta-performance', [KeetaPerformanceController::class, 'employee']);
+        });
+        Route::post('keeta-performance/import', [KeetaPerformanceController::class, 'import'])->middleware('permission:daily_logs.create');
+
         Route::middleware('permission:vehicles.view,employees.view')->group(function () {
             Route::apiResource('vehicle-handovers', VehicleHandoverController::class)->only(['index', 'show']);
         });

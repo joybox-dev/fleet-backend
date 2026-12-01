@@ -769,6 +769,12 @@
   "تعذّرت قراءة الملف — ارفع كشف طلبات كما نزل (CSV أو Excel).": "The file could not be read — upload Talabat’s statement as downloaded (CSV or Excel).",
   "اختر ملف كشف طلبات.": "Choose the Talabat statement file.",
   "ملف كشف طلبات يجب أن يكون CSV أو Excel.": "The Talabat statement must be a CSV or Excel file.",
+  "هذا ليس تقرير كيتا اليومي: لم نجد أعمدة «Date» و«Courier ID» و«Delivered tasks».": "This is not Keeta’s daily courier report: no «Date», «Courier ID» and «Delivered tasks» columns were found.",
+  "تعذّرت قراءة الملف — ارفع تقرير كيتا كما نزل (Excel أو CSV).": "The file could not be read — upload Keeta’s report as downloaded (Excel or CSV).",
+  "لا يوجد في الملف سطر فيه تاريخ ورقم سائق كيتا.": "No row in the file has a date and a Keeta courier ID.",
+  "اختر ملف تقرير كيتا اليومي.": "Choose Keeta’s daily courier report.",
+  "تقرير كيتا اليومي يجب أن يكون ملف Excel أو CSV.": "Keeta’s daily report must be an Excel or CSV file.",
+  "ملف تقرير كيتا أكبر من 20 ميغابايت.": "Keeta’s report file is larger than 20 MB.",
   "حُفظ كشف طلبات لشهر {1}/{2}: إيراد {3} د.ك، والتحويل {4} د.ك.": "Talabat statement for {1}/{2} saved: revenue {3} KWD, transfer {4} KWD.",
   "حُذف كشف طلبات لشهر {1}/{2}، وعاد الشهر تقديراً.": "Talabat statement for {1}/{2} deleted; the month is an estimate again.",
   "هذا كشف الدفع الأساسي — لا يحمل خصومات طلبات على الشركة (عجز الكاش، رسوم العقد). كشف «Total payment» أدق.": "This is the base payment file — it carries no Talabat charges on the company (cash deficit, contract fees). The «Total payment» statement is more complete.",
@@ -801,5 +807,7 @@
   "قسط سلفة (خط) {1} من {2}": "SIM line advance instalment {1} of {2}",
   "قسط سلفة (أخرى) {1} من {2}": "Other advance instalment {1} of {2}",
   "هذا العقد ليس فيه أجر حسب مستوى كيتا. فعّل «كشف كيتا الشهري» وأدخل أرقام المستويات في «إعداد حساب السائق» بالعقد أولاً.": "This contract has no pay by Keeta level. Turn on “Keeta monthly statement” and enter the level figures in the contract’s “Driver pricing” first.",
-  "لا توجد أرقام مستويات كيتا على هذا العقد.": "This contract has no Keeta level figures."
+  "لا توجد أرقام مستويات كيتا على هذا العقد.": "This contract has no Keeta level figures.",
+  "سعر الطلب لا يتجاوز 5 د.ك — هل تقصد 0.600 بدل 600؟ اكتب السعر بالدينار.": "A price per order cannot exceed 5 KWD — did you mean 0.600 instead of 600? Enter the price in dinars.",
+  "سعر الطلب لا يتجاوز 5 د.ك — هل تقصد 0.350 بدل 350؟ اكتب السعر بالدينار.": "A price per order cannot exceed 5 KWD — did you mean 0.350 instead of 350? Enter the price in dinars."
 }

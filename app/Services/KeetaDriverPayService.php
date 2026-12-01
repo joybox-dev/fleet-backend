@@ -195,11 +195,12 @@ class KeetaDriverPayService
         $maxInvalid = (float) $rules['max_invalid_days'];
         $validByOrders = $orders >= $minOrders;
         $validByDays = $invalidDays === null || $invalidDays <= $maxInvalid;
-        // A level with its own price per order (client, from October 2026: S 0.850 · A 0.750 · B 0.600)
-        // is paid its orders × that price — no salary and no target. A level without one keeps the
-        // salary-and-target scheme.
-        $levelRate = in_array($tier, self::SALARIED, true) ? (float) ($rules['tier_order_rates'][$tier] ?? 0) : 0.0;
-        $salaried = in_array($tier, self::SALARIED, true) && (isset($rules['tier_salaries'][$tier]) || $levelRate > 0);
+        // A level with its own price per order (client, from October 2026: S 0.850 · A 0.750 · B 0.600
+        // · C/D 0.350) is paid its orders × that price when valid — no salary and no target. S/A/B
+        // without one keep the salary-and-target scheme; C/D without one, and anyone not valid, are
+        // paid `per_order_rate`.
+        $levelRate = $tier ? (float) ($rules['tier_order_rates'][$tier] ?? 0) : 0.0;
+        $salaried = $levelRate > 0 || (in_array($tier, self::SALARIED, true) && isset($rules['tier_salaries'][$tier]));
 
         $base = 0.0;
         $perOrder = 0.0;

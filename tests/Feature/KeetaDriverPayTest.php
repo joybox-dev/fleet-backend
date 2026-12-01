@@ -371,10 +371,48 @@ class KeetaDriverPayTest extends TestCase
     public function test_the_contract_form_stores_the_level_order_prices_and_drops_blanks(): void
     {
         $this->actingAs($this->admin)->putJson("/api/contracts/{$this->contract->id}", ['keeta_pay_rules' => [
-            'enabled' => true, 'tier_order_rates' => ['S' => 0.85, 'A' => '0.750', 'B' => '', 'X' => 9],
+            'enabled' => true, 'tier_order_rates' => ['S' => 0.85, 'A' => '0.750', 'B' => '', 'C' => 0.4, 'X' => 3],
         ]])->assertOk();
 
-        $this->assertSame(['S' => 0.85, 'A' => 0.75], $this->contract->fresh()->keeta_pay_rules['tier_order_rates']);
+        $this->assertSame(['S' => 0.85, 'A' => 0.75, 'C' => 0.4], $this->contract->fresh()->keeta_pay_rules['tier_order_rates']);
+    }
+
+    /** «600» typed for 0.600 would have paid a B rider's 474 orders 284,400 KWD (client, 2026-11-16). */
+    public function test_a_price_per_order_above_five_dinars_is_refused_as_a_slip(): void
+    {
+        $before = $this->contract->fresh()->keeta_pay_rules;
+
+        $this->actingAs($this->admin)->putJson("/api/contracts/{$this->contract->id}", ['keeta_pay_rules' => [
+            'enabled' => true, 'tier_order_rates' => ['S' => 0.85, 'B' => 600],
+        ]])->assertStatus(422)->assertJsonValidationErrors('keeta_pay_rules.tier_order_rates.B');
+
+        $this->actingAs($this->admin)->putJson("/api/contracts/{$this->contract->id}", ['keeta_pay_rules' => [
+            'enabled' => true, 'per_order_rate' => 350,
+        ]])->assertStatus(422)->assertJsonValidationErrors('keeta_pay_rules.per_order_rate');
+
+        $this->assertEquals($before, $this->contract->fresh()->keeta_pay_rules, 'nothing saved');
+    }
+
+    public function test_c_and_d_can_have_their_own_price_apart_from_not_valid(): void
+    {
+        $this->contract->forceFill(['keeta_pay_rules' => array_merge(KeetaDriverPayService::DEFAULT_RULES, [
+            'tier_order_rates' => ['S' => 0.85, 'A' => 0.75, 'B' => 0.6, 'C' => 0.4],
+            'per_order_rate' => 0.35, 'achievements' => [],
+        ])])->saveQuietly();
+
+        $invoice = $this->invoice(2026, 10);
+        $c = $this->driver('C priced');
+        $d = $this->driver('D unpriced');
+        $cShort = $this->driver('C not valid');
+        foreach ([[$c, 400, 50], [$d, 400, 0], [$cShort, 200, 50]] as [$driver, $orders, $incentive]) {
+            $this->logs($driver, '2026-10', 5, 1);
+            $this->rider($invoice, $driver, $orders, 29, $incentive);
+        }
+
+        $sheet = $this->sheet(2026, 10);
+        $this->assertEqualsWithDelta(160.0, $sheet[$c->id]['gross_contract_earnings'], 0.0005, '400 × 0.400');
+        $this->assertEqualsWithDelta(140.0, $sheet[$d->id]['gross_contract_earnings'], 0.0005, 'D without a price: 400 × 0.350');
+        $this->assertEqualsWithDelta(70.0, $sheet[$cShort->id]['gross_contract_earnings'], 0.0005, 'under 280 — not valid: 200 × 0.350');
     }
 
     // ─── helpers ───────────────────────────────────────────────────────────────

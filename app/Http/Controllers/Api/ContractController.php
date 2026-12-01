@@ -181,7 +181,7 @@ class ContractController extends Controller
             'capacity_pricing_rules' => 'nullable|array',
             // «كشف كيتا الشهري»: from this month the client is billed by Keeta's own statement.
             'keeta_settlement_from' => 'nullable|date',
-        ] + self::KEETA_PAY_RULES + self::TALABAT_RULES);
+        ] + self::KEETA_PAY_RULES + self::TALABAT_RULES, self::KEETA_PAY_MESSAGES);
         $keetaFrom = $this->keetaMonth($validated);
         $keetaPay = $this->keetaPay($validated);
         [$talabatFrom, $talabatRates] = $this->talabatSettings($validated);
@@ -330,7 +330,7 @@ class ContractController extends Controller
             'capacity_pricing_rules' => 'nullable|array',
             // «كشف كيتا الشهري» from this month; null returns every month to the price list below.
             'keeta_settlement_from' => 'nullable|date',
-        ] + self::KEETA_PAY_RULES + self::TALABAT_RULES);
+        ] + self::KEETA_PAY_RULES + self::TALABAT_RULES, self::KEETA_PAY_MESSAGES);
         $keetaFrom = $this->keetaMonth($validated);
         $keetaPay = $this->keetaPay($validated);
         [$talabatFrom, $talabatRates] = $this->talabatSettings($validated);
@@ -381,6 +381,15 @@ class ContractController extends Controller
      *
      * @var array<string, string>
      */
+    /**
+     * A price per order is a fraction of a dinar. «600» typed for 0.600 once turned a B rider's
+     * 474 orders into 284,400 KWD (client, 2026-11-16); anything above 5 is refused, saying why.
+     */
+    private const KEETA_PAY_MESSAGES = [
+        'keeta_pay_rules.tier_order_rates.*.max' => 'سعر الطلب لا يتجاوز 5 د.ك — هل تقصد 0.600 بدل 600؟ اكتب السعر بالدينار.',
+        'keeta_pay_rules.per_order_rate.max' => 'سعر الطلب لا يتجاوز 5 د.ك — هل تقصد 0.350 بدل 350؟ اكتب السعر بالدينار.',
+    ];
+
     private const KEETA_PAY_RULES = [
         'keeta_pay_rules' => 'nullable|array',
         'keeta_pay_rules.enabled' => 'boolean',
@@ -393,14 +402,14 @@ class ContractController extends Controller
         'keeta_pay_rules.deficit_rate' => 'numeric|min:0',
         'keeta_pay_rules.min_orders' => 'integer|min:0',
         'keeta_pay_rules.max_invalid_days' => 'numeric|min:0|max:31',
-        'keeta_pay_rules.per_order_rate' => 'numeric|min:0',
+        'keeta_pay_rules.per_order_rate' => 'numeric|min:0|max:5',
         'keeta_pay_rules.achievements' => 'array',
         'keeta_pay_rules.achievements.*.orders' => 'integer|min:1',
         'keeta_pay_rules.achievements.*.amount' => 'numeric|min:0',
         'keeta_pay_rules.tier_incentives' => 'array',
         'keeta_pay_rules.tier_incentives.*' => 'numeric|min:0',
         'keeta_pay_rules.tier_order_rates' => 'array',
-        'keeta_pay_rules.tier_order_rates.*' => 'nullable|numeric|min:0',
+        'keeta_pay_rules.tier_order_rates.*' => 'nullable|numeric|min:0|max:5',
     ];
 
     /**
@@ -441,7 +450,7 @@ class ContractController extends Controller
         // A level priced per order: blank or zero leaves that level on salary + target.
         if (isset($rules['tier_order_rates']) && is_array($rules['tier_order_rates'])) {
             $stored['tier_order_rates'] = array_map($number, array_filter(
-                array_intersect_key($rules['tier_order_rates'], array_flip(['S', 'A', 'B'])),
+                array_intersect_key($rules['tier_order_rates'], array_flip(['S', 'A', 'B', 'C', 'D'])),
                 fn ($v) => $v !== null && $v !== '' && (float) $v > 0
             ));
         }
