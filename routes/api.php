@@ -185,7 +185,6 @@ Route::middleware(['auth:sanctum', 'company'])->group(function () {
         // Operations Dashboard
         Route::get('operations/dashboard', [OperationsController::class, 'dashboard'])->middleware('permission:operations.view');
 
-        // Vehicle Handovers
         // Keeta's daily report per courier: read like the operations board; uploading it is the
         // daily-log clerk's job. It never writes the daily log, pay or revenue.
         Route::middleware('permission:operations.view')->group(function () {
@@ -195,6 +194,7 @@ Route::middleware(['auth:sanctum', 'company'])->group(function () {
         });
         Route::post('keeta-performance/import', [KeetaPerformanceController::class, 'import'])->middleware('permission:daily_logs.create');
 
+        // Vehicle Handovers
         Route::middleware('permission:vehicles.view,employees.view')->group(function () {
             Route::apiResource('vehicle-handovers', VehicleHandoverController::class)->only(['index', 'show']);
         });
